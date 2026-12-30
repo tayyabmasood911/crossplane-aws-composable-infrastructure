@@ -1,0 +1,26 @@
+# Example ProviderConfig and DeploymentRuntimeConfig for Upbound AWS providers.
+# Replace the IAM role ARN placeholder with a least-privilege role trusting your EKS OIDC provider.
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: irsa-aws-runtime-config
+spec:
+  serviceAccountTemplate:
+    metadata:
+      annotations:
+        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/REPLACE_WITH_CROSSPLANE_AWS_ROLE
+---
+apiVersion: aws.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: IRSA
+# Alternative for non-EKS clusters (create aws-secret in crossplane-system first):
+#   credentials:
+#     source: Secret
+#     secretRef:
+#       namespace: crossplane-system
+#       name: aws-secret
+#       key: creds

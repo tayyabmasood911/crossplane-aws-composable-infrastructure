@@ -18,7 +18,7 @@
 
 ## 📋 Executive Overview
 
-**crossplane-aws-composable-infrastructure** transforms Kubernetes into a self-service, enterprise-grade cloud control plane for AWS. Utilizing open-source **Crossplane (`>= v1.14.0`)** and the **Upbound Official AWS Provider (`provider-aws`)**, this repository provides declarative **CompositeResourceDefinitions (XRDs)** and **Compositions** that allow software development teams to request hardened, compliant cloud resources (VPCs, RDS PostgreSQL databases, and secure S3 storage) via standard Kubernetes Custom Resources (Claims) without learning complex cloud vendor APIs or managing static credentials.
+**crossplane-aws-composable-infrastructure** provides Crossplane (`>= v1.14.0`) **CompositeResourceDefinitions (XRDs)**, **Compositions**, **Provider manifests**, and sample **Claims** for provisioning AWS VPCs, RDS PostgreSQL databases, and S3 buckets through Kubernetes using the Upbound AWS Providers.
 
 ### Key Architectural Tenets
 - **Separation of Concerns:** Platform architects define organizational standards, tags, encryption, and network topology in cluster-scoped Compositions; product developers request infrastructure using simple, abstracted namespace-scoped Claims.
@@ -72,10 +72,11 @@ crossplane-aws-composable-infrastructure/
 │       ├── network-claim.yaml     # Sample developer NetworkClaim
 │       ├── database-claim.yaml    # Sample developer PostgreSQLClaim
 │       └── storage-claim.yaml     # Sample developer SecureBucketClaim
-├── scripts/
-│   └── healthcheck.sh             # Runtime cluster health verification script
+├── providers/
+│   ├── aws-providers.yaml         # Upbound AWS Provider packages & Composition Function
+│   └── providerconfig.example.yaml # Example ProviderConfig & IRSA DeploymentRuntimeConfig
 ├── tests/
-│   └── test_validation.py         # Automated pytest test validation suite
+│   └── test_validation.py         # Automated pytest YAML & schema validation suite
 ├── .gitattributes                 # Linguist overrides and line ending standardization
 ├── LICENSE                        # MIT License
 ├── Makefile                       # Developer lifecycle command targets
@@ -95,30 +96,11 @@ crossplane-aws-composable-infrastructure/
   helm repo add crossplane-stable https://charts.crossplane.io/stable
   helm install crossplane crossplane-stable/crossplane --namespace crossplane-system --create-namespace
   ```
-- Upbound AWS Providers installed:
+- Upbound AWS Providers and `ProviderConfig` (included under `providers/`):
   ```bash
-  kubectl apply -f - <<EOF
-  apiVersion: pkg.crossplane.io/v1
-  kind: Provider
-  metadata:
-    name: provider-aws-ec2
-  spec:
-    package: xpkg.upbound.io/upbound/provider-aws-ec2:v1.1.0
-  ---
-  apiVersion: pkg.crossplane.io/v1
-  kind: Provider
-  metadata:
-    name: provider-aws-rds
-  spec:
-    package: xpkg.upbound.io/upbound/provider-aws-rds:v1.1.0
-  ---
-  apiVersion: pkg.crossplane.io/v1
-  kind: Provider
-  metadata:
-    name: provider-aws-s3
-  spec:
-    package: xpkg.upbound.io/upbound/provider-aws-s3:v1.1.0
-  EOF
+  kubectl apply -f providers/aws-providers.yaml
+  # Update the IAM role ARN placeholder in providers/providerconfig.example.yaml first
+  kubectl apply -f providers/providerconfig.example.yaml
   ```
 
 ### Step 1: Clone Repository
@@ -167,12 +149,6 @@ make test
 
 # Or run pytest directly
 pytest tests/test_validation.py -v
-```
-
-### Healthcheck Script
-Run the automated runtime health check:
-```bash
-bash scripts/healthcheck.sh
 ```
 
 ---
