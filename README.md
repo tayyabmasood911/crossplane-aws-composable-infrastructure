@@ -2,7 +2,6 @@
 
 <div align="center">
 
-[![Status](https://img.shields.io/badge/status-production--ready-brightgreen?style=for-the-badge&logo=git)]()
 [![Domain](https://img.shields.io/badge/domain-GitOps--%26--Control--Planes-blueviolet?style=for-the-badge)]()
 [![Crossplane](https://img.shields.io/badge/Crossplane-v1.14%2B-7C3AED?style=for-the-badge&logo=crossplane)](https://crossplane.io)
 [![Upbound AWS](https://img.shields.io/badge/Upbound-Official%20AWS%20Provider-FF9900?style=for-the-badge&logo=amazon-aws)](https://marketplace.upbound.io/providers/upbound/provider-aws)
